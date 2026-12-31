@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>REQUIEM CLO</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== НАСТРОЙКИ ДИЗАЙНА ===== */
+:root{
+  --bg:#000;                      /* цвет фона */
+  --grid:rgba(255,255,255,.06);   /* квадраты на фоне; transparent = убрать */
+  --card:#101010;
+  --accent:#fff;                  /* цвет активных кнопок */
+}
+*{box-sizing:border-box}
+body{margin:0;color:#fff;font:15px system-ui,sans-serif;padding-bottom:90px;background:var(--bg);
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px}
+h1,h2,h3,.f{font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:1px;text-transform:uppercase;margin:0}
+header{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #222}
+header img{width:36px;height:36px;border-radius:10px;object-fit:cover}
+header h1{font-size:21px;letter-spacing:3px;flex:1;white-space:nowrap}
+main{padding:12px 14px}
+button,input,select{font:inherit;color:#fff;background:var(--card);border:1px solid #2a2a2a;border-radius:12px;padding:10px 14px}
+button.on{background:var(--accent);border-color:var(--accent);color:#000}button:disabled{opacity:.4}
+.lang button{padding:5px 8px;font-size:12px;border:0;border-radius:8px}
+.hero{height:380px;border-radius:0;border:1px solid #fff;outline:1px solid #444;outline-offset:5px;margin-top:6px;justify-content:center;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.7)),url(banner.jpg) center/cover,#181818;display:flex;align-items:flex-end;padding:18px}
+.hero h2{font-size:40px;letter-spacing:5px}
+.pic{cursor:pointer}.badge{position:absolute;left:8px;bottom:8px;background:var(--accent);border-radius:8px;padding:3px 8px;font-size:12px}
+.sold img{filter:grayscale(1) brightness(.5)}
+dialog{width:100%;max-width:520px;max-height:92vh;margin:auto auto 0;padding:14px;background:#0c0c0c;color:#fff;border:1px solid #fff;border-radius:0}
+dialog::backdrop{background:rgba(0,0,0,.75)}
+.gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px}
+.gallery img{width:100%;flex:none;scroll-snap-align:start;border-radius:14px;aspect-ratio:3/4;object-fit:cover}
+.wide{width:100%;margin-top:12px;padding:15px;font-weight:700}
+h3{font-size:30px;margin:22px 0 12px}
+.row{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;align-items:center}
+.row button{white-space:nowrap}.sp{flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}.grid.one{grid-template-columns:1fr}
+.card{display:flex;flex-direction:column;gap:5px;min-width:0}
+.pic{position:relative;aspect-ratio:3/4;border-radius:6px;border:1px solid #2a2a2a;overflow:hidden;background:var(--card)}
+.pic img{width:100%;height:100%;object-fit:cover}
+.heart{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;padding:0;background:rgba(0,0,0,.6);border:0;font-size:20px}
+.card .f{font-size:17px}.muted{color:#888;font-size:13px}.price{font-weight:800;font-size:19px}
+.card>button{margin-top:auto}
+input{width:100%;margin-bottom:8px;font-size:16px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:2;display:flex;background:#0f0f0f;border-top:1px solid #222;padding:8px 0 calc(10px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:#777;padding:2px;font-size:11px}
+nav button b{display:block;font-size:21px;font-weight:400}nav button.act{color:#fff}
+button,input,.pic,.gallery img{border-radius:14px}.heart,.badge,header img,.lang button{border-radius:10px}
+.hero,dialog{border-radius:22px!important}dialog{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+.pic::before{border-top-left-radius:8px}.pic::after{border-bottom-right-radius:8px}nav button{border-radius:0}
+button{text-transform:uppercase;letter-spacing:.5px;font-size:13px}input{text-transform:none}
+.badge{color:#000}.heart{background:#000;border:1px solid #555}
+.pic::before,.pic::after{content:"";position:absolute;width:14px;height:14px;z-index:1;pointer-events:none}
+.pic::before{left:6px;top:6px;border-left:2px solid #fff;border-top:2px solid #fff}
+.pic::after{right:6px;bottom:6px;border-right:2px solid #fff;border-bottom:2px solid #fff}
+.pic img{filter:none}.price{border-top:1px solid #333;padding-top:5px}
+h3{display:flex;align-items:center;gap:12px}h3::after{content:"";flex:1;height:1px;background:#444}
+.ticker{overflow:hidden;white-space:nowrap;background:#fff;color:#000;font-size:11px;letter-spacing:3px;padding:5px 0}
+.ticker span{display:inline-block;animation:run 18s linear infinite}@keyframes run{to{transform:translateX(-50%)}}
+nav svg{display:block;margin:0 auto 3px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6}
+nav button.act{box-shadow:inset 0 2px #fff}
+textarea{width:100%;font:inherit;font-size:16px;color:#fff;background:var(--card);border:1px solid #2a2a2a;border-radius:14px;padding:10px 14px}
+.rev{border:1px solid #333;border-radius:14px;padding:10px 14px;margin-bottom:8px}.rev p{margin:4px 0 0;white-space:pre-wrap}
+dialog p{white-space:pre-wrap}
+</style></head><body>
+<header><img src="logo.jpg" alt="" onerror="this.hidden=true"><h1>REQUIEM CLO</h1><div class="lang" id="lang"></div></header>
+<div class="ticker"><span></span></div>
+<main id="main"></main><dialog id="sheet"></dialog><nav id="nav"></nav>
+<script>
+const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+document.querySelector(".ticker span").textContent="REQUIEM CLO ✦ ".repeat(16);
+const ICONS=["M3 11 12 3l9 8v10h-6v-6H9v6H3z","M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z","M4 4h12v12H4zM16 16l5 5","M5 8h14v13H5zM9 8V3h6v5","M8 3h8v8H8zM4 21v-6h16v6","M12 5v14M5 12h14"];
+const CATS = ["Кофты","Куртки","Джинсы","Обувь","Аксессуары"];
+const L = {
+ ua:{nav:["Головна","Каталог","Пошук","Кошик","Профіль"],cats:["Кофти","Куртки","Джинси","Взуття","Аксесуари"],see:"Дивитись каталог →",news:"Новинки",all:"Все",sorts:["Спочатку нові","Спочатку дешевші","Спочатку дорожчі"],add:"В кошик",del:"Прибрати",sold:"Продано",stock:"В наявності",empty:"Поки порожньо",total:"Разом",contact:"Телефон або @нік",delivery:"Місто та відділення пошти",order:"Замовити",fill:"Заповніть контакт і доставку",bot:"Відкрийте магазин через бота",fav:"Обране",err:"Не вдалося завантажити товари"},
+ ru:{nav:["Главная","Каталог","Поиск","Корзина","Профиль"],cats:CATS,see:"Смотреть каталог →",news:"Новинки",all:"Все",sorts:["Сначала новые","Сначала дешевле","Сначала дороже"],add:"В корзину",del:"Убрать",sold:"Продано",stock:"В наличии",empty:"Пока пусто",total:"Итого",contact:"Телефон или @ник",delivery:"Город и отделение почты",order:"Заказать",fill:"Заполните контакт и доставку",bot:"Откройте магазин через бота",fav:"Избранное",err:"Не удалось загрузить товары"},
+ en:{nav:["Home","Catalog","Search","Cart","Profile"],cats:["Hoodies","Jackets","Jeans","Shoes","Accessories"],see:"View catalog →",news:"New in",all:"All",sorts:["Newest first","Price: low","Price: high"],add:"Add to cart",del:"Remove",sold:"Sold",stock:"In stock",empty:"Nothing here yet",total:"Total",contact:"Phone or @username",delivery:"City and post office",order:"Order",fill:"Fill in contact and delivery",bot:"Open the shop via the bot",fav:"Favorites",err:"Could not load items"}
+};
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+let lang=load("lang2","ru"), items=[], page=0, cat=null, sort=0, one=false, query="", failed=false;
+const fav=new Set(load("fav",[])), cart=new Set(load("cart",[])), form={contact:"",delivery:""};
+const t=()=>L[lang], $=id=>document.getElementById(id);
+function el(tag,text,cls){const e=document.createElement(tag); if(text)e.textContent=text; if(cls)e.className=cls; return e}
+function btn(text,fn,cls){const b=el("button",text,cls); b.onclick=fn; return b}
+function row(...c){const r=el("div","","row"); r.append(...c); return r}
+function toggle(set,key,id){set.has(id)?set.delete(id):set.add(id); save(key,[...set]); draw()}
+function go(p){page=p; draw(); scrollTo(0,0)}
+
+function details(i){
+ const d=$("sheet"), g=el("div","","gallery");
+ for(const src of (i.photos?.length?i.photos:[i.photo]).filter(Boolean)){const m=el("img");m.src=src;m.alt=i.name;g.append(m)}
+ const buy=btn(!i.in_stock?t().sold:cart.has(i.id)?t().del:t().add,()=>{toggle(cart,"cart",i.id);d.close()},"wide on");
+ buy.disabled=!i.in_stock;
+ d.replaceChildren(row(el("h2",i.name),el("span","","sp"),btn("✕",()=>d.close())),g,
+  el("p",i.size,"muted"),el("p",i.description||""),el("div",i.price+" ₴","price"),buy);
+ d.showModal();
+}
+function card(i){
+ const c=el("div","","card"), pic=el("div","","pic");
+ if(i.photo){const img=el("img"); img.src=i.photo; img.alt=i.name; img.loading="lazy"; pic.append(img)}
+ pic.append(btn(fav.has(i.id)?"♥":"♡",e=>{e.stopPropagation();toggle(fav,"fav",i.id)},"heart"));
+ if(!i.in_stock){pic.classList.add("sold");pic.append(el("span",t().sold,"badge"))}
+ pic.onclick=()=>details(i);
+ const b=btn(!i.in_stock?t().sold:cart.has(i.id)?t().del:t().add,()=>toggle(cart,"cart",i.id),cart.has(i.id)?"on":"");
+ b.disabled=!i.in_stock;
+ c.append(pic,el("div",i.name,"f"),el("div",i.size,"muted"),el("div",i.price+" ₴","price"),el("div",i.in_stock?"● "+t().stock:t().sold,"muted"),b);
+ return c;
+}
+function grid(list){
+ const g=el("div","",one?"grid one":"grid");
+ g.append(...list.map(card));
+ if(!list.length) g.append(el("p",failed?t().err:t().empty,"muted"));
+ return g;
+}
+function sorted(){
+ const l=items.filter(i=>cat===null||i.category===CATS[cat]);
+ return l.sort((a,b)=>sort===1?a.price-b.price:sort===2?b.price-a.price:b.id-a.id);
+}
+function filters(){
+ return [row(btn("⇅ "+t().sorts[sort],()=>{sort=(sort+1)%3;draw()}),el("span","","sp"),
+   btn("▢",()=>{one=true;draw()},one?"on":""),btn("▢▢",()=>{one=false;draw()},one?"":"on")),
+  row(...[null,0,1,2,3,4].map(n=>btn(n===null?t().all:t().cats[n],()=>{cat=n;draw()},cat===n?"on":""))),
+  grid(sorted())];
+}
+function home(){
+ const hero=el("div","","hero"); hero.append(el("h2","REQUIEM CLO"));
+ return [hero,btn(t().see,()=>go(1),"wide on"),el("h3",t().news),...filters()];
+}
+function search(){
+ const inp=el("input"); inp.placeholder=t().nav[2]; inp.value=query;
+ const box=el("div");
+ const upd=()=>box.replaceChildren(grid(items.filter(i=>i.name.toLowerCase().includes(query.toLowerCase()))));
+ inp.oninput=()=>{query=inp.value;upd()}; upd();
+ return [inp,box];
+}
+function basket(){
+ const chosen=items.filter(i=>cart.has(i.id)&&i.in_stock);
+ const out=[el("h3",x().buy),grid(chosen)];
+ if(!chosen.length) return out;
+ out.push(el("h3",t().total+": "+chosen.reduce((s,i)=>s+i.price,0)+" ₴"));
+ for(const k of ["contact","delivery"]){const i=el("input"); i.placeholder=t()[k]; i.value=form[k]; i.maxLength=k==="contact"?100:200; i.oninput=()=>form[k]=i.value; out.push(i)}
+ out.push(el("p",x().pay,"muted"));
+ out.push(btn(t().order,()=>{
+  if(!form.contact.trim()||!form.delivery.trim()) return alert(t().fill);
+  if(!tg?.initDataUnsafe?.user && !tg?.platform?.match(/ios|android|desktop|mac|web/)) return alert(t().bot);
+  const data=JSON.stringify({ids:chosen.map(i=>i.id),contact:form.contact,delivery:form.delivery});
+  cart.clear(); save("cart",[]); tg.sendData(data);
+ },"wide on"));
+ return out;
+}
+const Q=new URLSearchParams(location.search), isAdmin=Q.get("admin")==="1";
+const X={ru:{buy:"Покупка",admin:"Админ",my:"Куплено вещей",total:"Всего продано вещей",reviews:"Отзывы",write:"Ваш отзыв",send:"Отправить",pay:"После нажатия бот пришлёт реквизиты. Оплатите и отправьте ему скрин.",link:"Ссылка на пост t.me/… (можно с ценой и замерами)",add:"Добавить вещь",del:"Удалить",mark:"Продано",sure:"Удалить вещь?"},
+ ua:{buy:"Покупка",admin:"Адмін",my:"Куплено речей",total:"Всього продано речей",reviews:"Відгуки",write:"Ваш відгук",send:"Надіслати",pay:"Після натискання бот надішле реквізити. Оплатіть і надішліть йому скрін.",link:"Посилання на пост t.me/… (можна з ціною та замірами)",add:"Додати річ",del:"Видалити",mark:"Продано",sure:"Видалити річ?"},
+ en:{buy:"Buy",admin:"Admin",my:"Items bought",total:"Total items sold",reviews:"Reviews",write:"Your review",send:"Send",pay:"The bot will send payment details. Pay and send it a screenshot.",link:"Post link t.me/… (price and measurements optional)",add:"Add item",del:"Delete",mark:"Sold",sure:"Delete item?"}};
+const x=()=>X[lang];
+let reviews=[], link="", note="";
+const send=o=>tg?.sendData(JSON.stringify(o));
+function area(ph,val,set){const i=el("textarea"); i.placeholder=ph; i.value=val; i.rows=4; i.maxLength=700; i.oninput=()=>set(i.value); return i}
+function profile(){
+ const out=[el("h3",t().nav[4]),el("p",x().my+": "+(Number(Q.get("my"))||0)),el("p",x().total+": "+(Number(Q.get("total"))||0)),el("h3",x().reviews)];
+ for(const v of [...reviews].reverse()){const c=el("div","","rev"); c.append(el("b",v.name),el("p",v.text)); out.push(c)}
+ if(Number(Q.get("my"))>0) out.push(area(x().write,note,v=>note=v),btn(x().send,()=>note.trim()&&send({action:"review",text:note}),"wide on"));
+ out.push(el("h3",t().fav),grid(items.filter(i=>fav.has(i.id))));
+ return out;
+}
+function adminPage(){
+ const out=[el("h3",x().admin),area(x().link,link,v=>link=v),btn(x().add,()=>link.trim()&&send({action:"add",text:link}),"wide on")];
+ for(const i of items) out.push(el("p",`№${i.id} ${i.name} · ${i.price} ₴${i.in_stock?"":" · "+t().sold}`),
+  row(btn(x().mark,()=>send({action:"sold",id:i.id})),btn(x().del,()=>confirm(x().sure)&&send({action:"del",id:i.id}))));
+ return out;
+}
+function draw(){
+ $("lang").replaceChildren(...["ru","ua","en"].map(k=>btn(k.toUpperCase(),()=>{lang=k;save("lang2",k);draw()},k===lang?"on":"")));
+ const names=[...t().nav]; names[3]=x().buy; if(isAdmin)names.push(x().admin);
+ $("nav").replaceChildren(...ICONS.slice(0,names.length).map((path,n)=>{
+  const b=btn("",()=>go(n),n===page?"act":""); b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${path}"/></svg>`;
+  b.append(names[n]+(n===3&&cart.size?` (${cart.size})`:"")); return b}));
+ const view=[home,()=>[el("h3",t().nav[1]),...filters()],search,basket,
+  profile,adminPage][page]();
+ $("main").replaceChildren(...view);
+}
+draw();
+fetch("reviews.json?"+Date.now()).then(r=>r.json()).then(d=>{reviews=d;draw()}).catch(()=>{});
+fetch("items.json?"+Date.now()).then(r=>r.json()).then(d=>{items=d;draw()}).catch(()=>{failed=true;draw()});
+</script></body></html>
